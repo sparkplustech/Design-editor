@@ -157,6 +157,7 @@ const prepareEmbeddedImageSourcesForSave = async objects => {
 class ImageMapEditor extends Component {
 	state = {
 		selectedItem: null,
+		textSelectionState: null,
 		zoomRatio: 1,
 		preview: false,
 		loading: false,
@@ -749,6 +750,62 @@ class ImageMapEditor extends Component {
 		});
 	};
 
+	onTextSelectionChange = target => {
+		const isTextObject = ['textbox', 'i-text', 'text'].includes(target.type);
+
+		if (
+			!isTextObject ||
+			!target.isEditing ||
+			target.selectionStart === target.selectionEnd
+		) {
+			this.setState({ textSelectionState: null });
+			return;
+		}
+
+		const styles = target.getSelectionStyles(
+			target.selectionStart,
+			target.selectionEnd
+		);
+
+		if (!styles || styles.length === 0) {
+			this.setState({ textSelectionState: null });
+			return;
+		}
+
+		const getState = (property, defaultValue) => {
+			const values = styles.map(style => {
+				const value = style[property] !== undefined
+					? style[property]
+					: target[property] !== undefined
+					? target[property]
+					: defaultValue;
+
+				return value;
+			});
+
+			const firstValue = values[0];
+
+			return values.every(value => value === firstValue)
+				? firstValue
+				: null;
+		};
+
+		const textSelectionState = {
+			fontWeight: getState('fontWeight', 'normal') === null
+				? null
+				: getState('fontWeight', 'normal') === 'bold',
+
+			fontStyle: getState('fontStyle', 'normal') === null
+				? null
+				: getState('fontStyle', 'normal') === 'italic',
+
+			underline: getState('underline', false),
+			linethrough: getState('linethrough', false),
+		};
+
+		this.setState({ textSelectionState });
+	};
+
 	canvasHandlers = {
 		onAdd: target => {
 			const { editing } = this.state;
@@ -896,6 +953,10 @@ class ImageMapEditor extends Component {
 			}
 			if (changedKey === 'fontStyle') {
 				this.canvasRef.handler.set(changedKey, changedValue ? 'italic' : 'normal');
+				return;
+			}
+			if (changedKey === 'underline' || changedKey === 'linethrough') {
+				this.canvasRef.handler.set(changedKey, changedValue);
 				return;
 			}
 			if (changedKey === 'textAlign') {
@@ -1907,6 +1968,7 @@ class ImageMapEditor extends Component {
 								onRemove={onRemove}
 								onSelect={onSelect}
 								onZoom={onZoom}
+								onTextSelectionChange={this.onTextSelectionChange}
 								onTooltip={onTooltip}
 								onClick={onClick}
 								onContext={onContext}
@@ -1946,6 +2008,7 @@ class ImageMapEditor extends Component {
 					canvasRef={this.canvasRef}
 					onChange={onChange}
 					selectedItem={selectedItem}
+					textSelectionState={this.state.textSelectionState}
 					onChangeAnimations={onChangeAnimations}
 					onChangeStyles={onChangeStyles}
 					onChangeDataSources={onChangeDataSources}

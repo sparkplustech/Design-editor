@@ -23,6 +23,7 @@ class ImageMapConfigurations extends Component {
 		styles: PropTypes.array,
 		dataSources: PropTypes.array,
 		toolbarClass: PropTypes.string,
+		textSelectionState: PropTypes.object,
 	};
 
 	state = {
@@ -47,6 +48,7 @@ class ImageMapConfigurations extends Component {
 			onChange,
 			selectedItem,
 			canvasRef,
+			textSelectionState,
 			animations,
 			styles,
 			dataSources,
@@ -85,7 +87,7 @@ class ImageMapConfigurations extends Component {
 						<MapProperties onChange={onChange} canvasRef={canvasRef} />
 					</Tabs.TabPane> */}
 					
-						<NodeProperties onChange={onChange} selectedItem={selectedItem} canvasRef={canvasRef} />
+						<NodeProperties onChange={onChange} selectedItem={selectedItem} canvasRef={canvasRef} textSelectionState={textSelectionState} />
 			
 					{/* <Tabs.TabPane tab={<Icon name="vine" prefix="fab" />} key="animations">
 						<Animations animations={animations} onChangeAnimations={onChangeAnimations} />

@@ -8,7 +8,7 @@ import Fonts from '../../../components/font/fonts';
 const fonts = Fonts.getFonts();
 
 export default {
-	render(canvasRef, form, data) {
+	render(canvasRef, form, data, textSelectionState) {
 		const { getFieldDecorator } = form;
 		return (
 			<React.Fragment>

@@ -525,7 +525,31 @@ class Handler implements HandlerOptions {
 		if (activeObject.type === 'svg' && (key === 'fill' || key === 'stroke')) {
 			(activeObject as FabricGroup)._objects.forEach(obj => obj.set(key, value));
 		}
-		activeObject.set(key, value);
+		
+		const textObject = activeObject as any;
+
+		const hasSelectedText =
+			this.isTextObject(activeObject) &&
+			textObject.isEditing &&
+			typeof textObject.setSelectionStyles === 'function' &&
+			textObject.selectionStart < textObject.selectionEnd;
+
+		const selectionStyleKeys = [
+			'fontWeight',
+			'fontStyle',
+			'underline',
+			'linethrough',
+		];
+
+		if (hasSelectedText && selectionStyleKeys.includes(key as string)) {
+			textObject.setSelectionStyles(
+				{ [key]: value },
+				textObject.selectionStart,
+				textObject.selectionEnd,
+			);
+		} else {
+			activeObject.set(key, value);
+		}
 		if (this.affectsTextMetrics(key)) {
 			this.refreshTextMetrics(activeObject);
 			if (key === 'fontFamily') {

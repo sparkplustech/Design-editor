@@ -17,8 +17,9 @@ export interface CanvasInstance {
 }
 
 export type CanvasProps = HandlerOptions & {
-	responsive?: boolean;
-	style?: React.CSSProperties;
+    responsive?: boolean;
+    style?: React.CSSProperties;
+    onTextSelectionChange?: (target: fabric.Object) => void;
 };
 
 interface IState {
@@ -75,6 +76,16 @@ class InternalCanvas extends Component<CanvasProps, IState> implements CanvasIns
 			container: this.containerRef.current,
 			canvasOption: mergedCanvasOption,
 			...other,
+		});
+		this.canvas.on('text:selection:changed', () => {
+			const activeObject = this.canvas.getActiveObject();
+
+			if (
+				activeObject &&
+				this.props.onTextSelectionChange
+			) {
+				this.props.onTextSelectionChange(activeObject);
+			}
 		});
 		this.canvas.on('object:modified', save)
 		this.canvas.on('object:added', save)

@@ -6,23 +6,54 @@ import PropertyDefinition from './PropertyDefinition';
 import Scrollbar from '../../../components/common/Scrollbar';
 import { Flex } from '../../../components/flex';
 
-
+let isUpdatingFromTextSelection = false;
 class NodeProperties extends Component {
 	static propTypes = {
 		canvasRef: PropTypes.any,
 		selectedItem: PropTypes.object,
+		textSelectionState: PropTypes.object,
 	};
 
 	UNSAFE_componentWillReceiveProps(nextProps) {
-		if (this.props.selectedItem && nextProps.selectedItem) {
-			if (this.props.selectedItem.id !== nextProps.selectedItem.id) {
-				nextProps.form.resetFields();
-			}
+		if (
+			this.props.selectedItem &&
+			nextProps.selectedItem &&
+			this.props.selectedItem.id !== nextProps.selectedItem.id
+		) {
+			nextProps.form.resetFields();
+			return;
+		}
+
+		if (nextProps.textSelectionState !== this.props.textSelectionState) {
+			const state = nextProps.textSelectionState;
+			const data = nextProps.selectedItem || {};
+
+			isUpdatingFromTextSelection = true;
+
+			nextProps.form.setFieldsValue({
+				fontWeight: state
+					? state.fontWeight === true
+					: data.fontWeight === 'bold',
+
+				fontStyle: state
+					? state.fontStyle === true
+					: data.fontStyle === 'italic',
+
+				underline: state
+					? state.underline === true
+					: !!data.underline,
+
+				linethrough: state
+					? state.linethrough === true
+					: !!data.linethrough,
+			});
+
+			isUpdatingFromTextSelection = false;
 		}
 	}
 
 	render() {
-		const { canvasRef, selectedItem, form } = this.props;
+		const { canvasRef, selectedItem, form, textSelectionState } = this.props;
 		const showArrow = false;
 		return (
 			
@@ -39,6 +70,7 @@ class NodeProperties extends Component {
 											canvasRef,
 											form,
 											selectedItem,
+											textSelectionState
 										)}
 									
 									</Flex>
@@ -72,6 +104,10 @@ class NodeProperties extends Component {
 
 export default Form.create({
 	onValuesChange: (props, changedValues, allValues) => {
+		if (isUpdatingFromTextSelection) {
+			return;
+		}
+
 		const { onChange, selectedItem } = props;
 		onChange(selectedItem, changedValues, allValues);
 	},
