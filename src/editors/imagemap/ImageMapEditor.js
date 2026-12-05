@@ -753,19 +753,31 @@ class ImageMapEditor extends Component {
 	onTextSelectionChange = target => {
 		const isTextObject = ['textbox', 'i-text', 'text'].includes(target.type);
 
-		if (
-			!isTextObject ||
-			!target.isEditing ||
-			target.selectionStart === target.selectionEnd
-		) {
+		if (!isTextObject || !target.isEditing) {
 			this.setState({ textSelectionState: null });
 			return;
 		}
 
-		const styles = target.getSelectionStyles(
-			target.selectionStart,
-			target.selectionEnd
-		);
+		const isCursor = target.selectionStart === target.selectionEnd;
+
+		let styles;
+
+		if (isCursor) {
+			const cursorPosition = target.selectionStart;
+
+			// At the beginning, use the first character's formatting.
+			const characterIndex = Math.max(0, cursorPosition - 1);
+
+			styles = target.getSelectionStyles(
+				characterIndex,
+				characterIndex + 1
+			);
+		} else {
+			styles = target.getSelectionStyles(
+				target.selectionStart,
+				target.selectionEnd
+			);
+		}
 
 		if (!styles || styles.length === 0) {
 			this.setState({ textSelectionState: null });
